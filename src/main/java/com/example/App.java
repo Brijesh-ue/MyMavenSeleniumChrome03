@@ -3,35 +3,50 @@ package com.example;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 
-public class App
-{
-    public static void main(String[] args) throws InterruptedException
-    {
-        WebDriver driver = new ChromeDriver();
+import java.time.Duration;
 
-        // Open website
-        driver.get("https://practicetestautomation.com/practice-test-login/");
-        driver.manage().window().maximize();
+public class App {
+    public static void main(String[] args) {
 
-        Thread.sleep(2000);
+        // 🔥 Headless setup (MANDATORY for Jenkins)
+        ChromeOptions options = new ChromeOptions();
+        options.addArguments("--headless=new");
+        options.addArguments("--no-sandbox");
+        options.addArguments("--disable-dev-shm-usage");
+        options.addArguments("--window-size=1920,1080");
 
-        // Enter username
-        driver.findElement(By.id("username")).sendKeys("student");
+        WebDriver driver = new ChromeDriver(options);
 
-        // Enter password
-        driver.findElement(By.id("password")).sendKeys("Password123");
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
 
-        // Click login
-        driver.findElement(By.id("submit")).click();
+        try {
+            // Open website
+            driver.get("https://practicetestautomation.com/practice-test-login/");
 
-        Thread.sleep(3000);
+            // Enter username
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("username")))
+                    .sendKeys("student");
 
-        // Click logout after login
-        driver.findElement(By.linkText("Log out")).click();
+            // Enter password
+            driver.findElement(By.id("password")).sendKeys("Password123");
 
-        Thread.sleep(2000);
+            // Click login
+            driver.findElement(By.id("submit")).click();
 
-        driver.quit();
+            // Wait for logout button
+            wait.until(ExpectedConditions.elementToBeClickable(By.linkText("Log out")))
+                    .click();
+
+            System.out.println("✅ Login and logout successful!");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            driver.quit();
+        }
     }
 }
